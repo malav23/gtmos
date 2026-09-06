@@ -1,0 +1,30 @@
+{
+  "name": "gtmos",
+  "private": true,
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "db:generate": "pnpm --filter @gtmos/db generate",
+    "db:migrate": "pnpm --filter @gtmos/db migrate",
+    "db:push": "pnpm --filter @gtmos/db push",
+    "db:seed": "pnpm --filter @gtmos/db seed",
+    "db:seed:demo": "pnpm --filter @gtmos/db seed:demo",
+    "db:studio": "pnpm --filter @gtmos/db studio",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
+    "deploy:api": "rm -rf .vercel && vercel link --yes --project gtmos-api --scope malav23s-projects && vercel deploy --prod --yes",
+    "deploy:web": "rm -rf .vercel && vercel link --yes --project gtmos-web --scope malav23s-projects && vercel deploy --prod --yes",
+    "worker": "pnpm --filter @gtmos/worker start"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.6",
+    "turbo": "^2.10.12",
+    "typescript": "^5.9.0"
+  }
+}
