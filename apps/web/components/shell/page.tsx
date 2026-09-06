@@ -19,7 +19,7 @@ export function ErrorState({ error, retry }: { error: Error | null; retry?: () =
   return (
     <div className="rounded-lg border border-danger/30 bg-danger-soft/40 p-4 text-xs">
       <p className="font-medium text-danger">Couldn’t load data</p>
-      <p className="mt-1 text-fg-muted">{error?.message ?? 'Unknown error'}. Is the API running on port 4000?</p>
+      <p className="mt-1 break-words text-fg-muted">{(error?.message ?? 'Unknown error').slice(0, 400)}</p>
       {retry ? <button onClick={retry} className="mt-2 text-accent underline">Retry</button> : null}
     </div>
   )

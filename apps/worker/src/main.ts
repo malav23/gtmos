@@ -10,6 +10,8 @@ import * as svc from '@gtmos/api/services'
 type Job<T> = BossJob<T>
 
 async function main() {
+  process.env.GTMOS_ROLE = 'worker'
+  if (process.env.WORKER_DATABASE_URL) process.env.DATABASE_URL = process.env.WORKER_DATABASE_URL
   await svc.getWorkspace()
   const boss = await svc.getBoss()
   const log = (...a: unknown[]) => console.log(new Date().toISOString(), ...a)

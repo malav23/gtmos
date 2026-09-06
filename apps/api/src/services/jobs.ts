@@ -8,10 +8,11 @@ export async function getBoss(): Promise<PgBoss> {
   if (boss) return boss
   if (!starting) {
     starting = (async () => {
-      const b = new PgBoss({ connectionString: process.env.DATABASE_URL!, schema: 'pgboss', max: 4 })
+      const isWorker = process.env.GTMOS_ROLE === 'worker'
+      const b = new PgBoss({ connectionString: process.env.DATABASE_URL!, schema: 'pgboss', max: isWorker ? 3 : 1, supervise: isWorker, schedule: isWorker, migrate: isWorker })
       b.on('error', (e: Error) => console.error('[pg-boss]', e))
       await b.start()
-      for (const q of Object.values(JOBS)) await b.createQueue(q).catch(() => {})
+      if (isWorker) for (const q of Object.values(JOBS)) await b.createQueue(q).catch(() => {})
       boss = b
       return b
     })()

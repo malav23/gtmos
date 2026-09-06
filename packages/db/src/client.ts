@@ -13,7 +13,9 @@ export function getPool(): pg.Pool {
     if (!url) throw new Error('DATABASE_URL is not set')
     _pool = new pg.Pool({
       connectionString: url,
-      max: Number(process.env.DB_POOL_MAX ?? 10),
+      max: Number(process.env.DB_POOL_MAX ?? (process.env.VERCEL ? 2 : 4)),
+      idleTimeoutMillis: 20_000,
+      connectionTimeoutMillis: 15_000,
       ssl: /localhost|127\.0\.0\.1/.test(url) ? undefined : { rejectUnauthorized: false },
     })
   }
