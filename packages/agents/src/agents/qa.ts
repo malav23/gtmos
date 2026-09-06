@@ -16,6 +16,7 @@ const input = z.object({
     pressureReasons: z.array(z.string()),
     duplicateOfRecent: z.boolean(),
     requireHumanReviewTierA: z.boolean(),
+    requiresEmail: z.boolean().default(true),
     maxEmailWords: z.number(),
     maxLinkedInChars: z.number(),
   }),
@@ -37,7 +38,7 @@ export const qaAgent: AgentContract<typeof input, typeof qaResultSchema> = {
     if (['unsubscribed', 'suppressed', 'bounced'].includes(i.contact.state)) return { verdict: 'suppress', issues: [{ code: 'contact_state', detail: `contact is ${i.contact.state}`, severity: 'high' }], rewrite_instructions: null, confidence: 1 }
     if (['unsubscribed', 'suppressed', 'disqualified', 'customer'].includes(i.account.state)) return { verdict: 'suppress', issues: [{ code: 'account_state', detail: `account is ${i.account.state}`, severity: 'high' }], rewrite_instructions: null, confidence: 1 }
     if (!i.checks.pressureAllowed) return { verdict: 'human_review', issues: i.checks.pressureReasons.map((r) => ({ code: 'contact_pressure', detail: r, severity: 'high' as const })), rewrite_instructions: null, confidence: 1 }
-    if (i.channel === 'email' && (!i.contact.email || i.contact.emailStatus === 'invalid')) return { verdict: 'research_more', issues: [{ code: 'invalid_email', detail: 'no valid email', severity: 'high' }], rewrite_instructions: null, confidence: 1 }
+    if (i.channel === 'email' && i.checks.requiresEmail && (!i.contact.email || i.contact.emailStatus === 'invalid')) return { verdict: 'research_more', issues: [{ code: 'invalid_email', detail: 'no valid email', severity: 'high' }], rewrite_instructions: null, confidence: 1 }
     if (i.checks.duplicateOfRecent) issues.push({ code: 'duplicate', detail: 'near-duplicate of a recent message to this account', severity: 'medium' })
     const words = i.message.body.trim().split(/\s+/).length
     if (i.channel === 'email' && words > i.checks.maxEmailWords) issues.push({ code: 'too_long', detail: `${words} words > ${i.checks.maxEmailWords}`, severity: 'medium' })

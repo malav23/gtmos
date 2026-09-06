@@ -38,7 +38,7 @@ function similar(a: string, b: string) {
 }
 
 /** Draft + QA one step. Rewrites once if QA asks for it. */
-export async function draftAndQa(opts: { accountId: string; contactId: string; step: SequenceStep; previous: DraftedMessage[]; tier: 'A' | 'B' }): Promise<DraftResult> {
+export async function draftAndQa(opts: { accountId: string; contactId: string; step: SequenceStep; previous: DraftedMessage[]; tier: 'A' | 'B'; requiresEmail?: boolean }): Promise<DraftResult> {
   const chk = await deterministicChecks(opts.accountId, opts.contactId)
   const ctx = await buildAccountContext(opts.accountId)
   const { accountRow, contactsRows: _c } = ctx
@@ -67,7 +67,7 @@ export async function draftAndQa(opts: { accountId: string; contactId: string; s
     checks: {
       suppressed: chk.suppressed, suppressionReason: chk.suppressionReason, pressureAllowed: chk.pressure.allowed, pressureReasons: chk.pressure.reasons,
       duplicateOfRecent: chk.recent.some((m) => similar(m.body, message.body) > 0.8),
-      requireHumanReviewTierA: chk.settings.policies.requireHumanReviewTierA, maxEmailWords: chk.settings.policies.maxEmailWords, maxLinkedInChars: chk.settings.policies.maxLinkedInChars,
+      requireHumanReviewTierA: chk.settings.policies.requireHumanReviewTierA, requiresEmail: opts.requiresEmail ?? true, maxEmailWords: chk.settings.policies.maxEmailWords, maxLinkedInChars: chk.settings.policies.maxLinkedInChars,
     },
   })
   let message = await runAndLog(messagingAgent, { ...messagingInput, rewriteInstructions: null }, { accountId: opts.accountId, contactId: opts.contactId, trigger: `step:${opts.step.position}` })
@@ -119,7 +119,7 @@ export async function enrollAccount(opts: { accountId: string; campaignId: strin
   const generateAll = settings.policies.generateFollowUps !== false
   const done = new Set(drafts.map((d) => d.step.position))
   for (const step of (generateAll ? toDraft : toDraft.slice(0, 1)).filter((st) => !done.has(st.position))) {
-    const r = await draftAndQa({ accountId: account.id, contactId: contact.id, step, previous, tier })
+    const r = await draftAndQa({ accountId: account.id, contactId: contact.id, step, previous, tier, requiresEmail: !!campaign.manyreachCampaignId })
     previous.push(r.message)
     const [m] = await db
       .insert(schema.messages)
