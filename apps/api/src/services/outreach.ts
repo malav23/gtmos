@@ -52,7 +52,7 @@ export async function draftAndQa(opts: { accountId: string; contactId: string; s
     account: { name: accountRow.name, industry: accountRow.industry, employeeCount: accountRow.employeeCount },
     hypothesis: accountRow.salesHypothesis,
     strategy: accountRow.strategy,
-    signals: ctx.signals.slice(0, 6).map((s) => ({ type: s.type, title: s.title, detectedAt: s.detectedAt })),
+    signals: ctx.signals.slice(0, 6).map((s) => ({ type: s.type, title: s.description ? `${s.title} — ${s.description}` : s.title, detectedAt: s.detectedAt })),
     offer: { product: chk.settings.offer.product, valueProposition: chk.settings.offer.valueProposition, proofPoints: chk.settings.offer.proofPoints, senderName: chk.settings.offer.senderName, senderTitle: chk.settings.offer.senderTitle, company: chk.settings.offer.company },
     previousMessages: opts.previous.map((p) => ({ channel: p.channel, subject: p.subject, body: p.body })),
     limits: { maxEmailWords: chk.settings.policies.maxEmailWords, maxLinkedInChars: chk.settings.policies.maxLinkedInChars },
@@ -63,7 +63,7 @@ export async function draftAndQa(opts: { accountId: string; contactId: string; s
     tier: opts.tier,
     contact: { firstName: chk.contact.firstName, lastName: chk.contact.lastName, title: chk.contact.title, email: chk.contact.email, emailStatus: chk.contact.emailStatus, state: chk.contact.state },
     account: { name: accountRow.name, domain: accountRow.domain, state: accountRow.state },
-    facts: { signals: ctx.signals.map((s) => s.title), proofPoints: chk.settings.offer.proofPoints, technologies: ctx.account.technologies },
+    facts: { signals: ctx.signals.map((s) => `${s.title} (${s.detectedAt})${s.description ? ` — ${s.description}` : ''}`), proofPoints: chk.settings.offer.proofPoints, technologies: ctx.account.technologies },
     checks: {
       suppressed: chk.suppressed, suppressionReason: chk.suppressionReason, pressureAllowed: chk.pressure.allowed, pressureReasons: chk.pressure.reasons,
       duplicateOfRecent: chk.recent.some((m) => similar(m.body, message.body) > 0.8),

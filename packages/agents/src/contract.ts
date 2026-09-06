@@ -53,15 +53,23 @@ export async function runAgent<TIn extends z.ZodType, TOut extends z.ZodType>(
     return { output: contract.output.parse(pre) as z.output<TOut>, model: 'deterministic', tokensIn: 0, tokensOut: 0, durationMs: Date.now() - started, shortCircuited: true }
   }
   const model = opts.model ?? getModel()
-  const res = await generateText({
+  const call = () => generateText({
     model,
     system: contract.system(input),
     prompt: contract.prompt(input),
     output: Output.object({ schema: contract.output }),
-    maxOutputTokens: contract.maxOutputTokens ?? 2000,
+    maxOutputTokens: contract.maxOutputTokens ?? 4000,
     abortSignal: opts.signal ?? AbortSignal.timeout(Number(process.env.AI_TIMEOUT_MS ?? 120_000)),
     maxRetries: 1,
   })
+  let res
+  try {
+    res = await call()
+  } catch (err) {
+    // Structured-output parse failures are usually transient (model answered in prose); one retry.
+    if ((err as { name?: string }).name?.includes('NoObjectGenerated')) res = await call()
+    else throw err
+  }
   let output = contract.output.parse(res.output) as z.output<TOut>
   if (contract.postCheck) output = contract.output.parse(contract.postCheck(input, output)) as z.output<TOut>
   return {
