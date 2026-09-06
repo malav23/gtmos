@@ -1,5 +1,5 @@
 import type * as React from 'react'
-import { Home, Target, Building2, Users, Radio, Crosshair, Send, Megaphone, ListOrdered, Inbox, KanbanSquare, CalendarCheck, CheckSquare, BarChart3, Bot, Settings } from 'lucide-react'
+import { Home, Target, Building2, Users, Radio, Crosshair, Send, Megaphone, ListOrdered, Inbox, KanbanSquare, CalendarCheck, CheckSquare, BarChart3, Bot, Settings, BookOpen } from 'lucide-react'
 import { Linkedin } from '@/components/ui/icons'
 
 export interface NavItem { label: string; href: string; icon: React.ComponentType<{ className?: string }>; badgeKey?: string }
@@ -28,6 +28,7 @@ export const NAV: NavGroup[] = [
     { label: 'Analytics', href: '/analytics', icon: BarChart3 },
     { label: 'Agents', href: '/agents', icon: Bot },
     { label: 'Settings', href: '/settings', icon: Settings },
+    { label: 'Docs', href: '/docs', icon: BookOpen },
   ] },
 ]
 export const _icons = { Target, Send }
